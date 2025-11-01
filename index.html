@@ -1,0 +1,388 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Get Bulk November — Challenge Scoreboard</title>
+  <style>
+    :root {
+      --bg: #0b0f14;
+      --panel: #131a22;
+      --panel-2: #0f151c;
+      --text: #e9eef5;
+      --muted: #9ab;
+      --accent: #4fd1c5;
+      --accent-2: #7aa2f7;
+      --danger: #ff6b6b;
+      --ok: #77e089;
+      --warn: #ffd166;
+      --radius: 16px;
+      --shadow: 0 10px 30px rgba(0,0,0,.35);
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; padding: 24px; font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Ubuntu, Cantarell, Noto Sans, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+      color: var(--text); background: radial-gradient(1200px 600px at 15% -10%, #122, transparent), var(--bg);
+    }
+    header {
+      display: grid; gap: 8px; margin: 0 auto 18px; max-width: 1100px;
+    }
+    .title { font-size: clamp(26px, 3vw, 34px); font-weight: 800; letter-spacing: .2px; }
+    .subtitle { color: var(--muted); font-size: 14px; }
+    .pill { display:inline-flex; align-items:center; gap:8px; padding:6px 10px; border-radius:999px; background:linear-gradient(120deg, #163040, #121821); color:#cfe9ff; font-weight:600; font-size:12px; }
+    .wrap { max-width: 1100px; margin: 0 auto; display: grid; gap: 18px; }
+
+    .row { display:grid; grid-template-columns: 1.2fr .8fr; gap: 18px; }
+    @media (max-width: 900px) { .row { grid-template-columns: 1fr; } }
+
+    .card { background: linear-gradient(180deg, var(--panel), var(--panel-2)); border:1px solid rgba(255,255,255,.06); border-radius: var(--radius); box-shadow: var(--shadow); }
+    .card h2 { margin: 0; font-size: 16px; letter-spacing:.2px; color: #dbe8ff; }
+    .card .hd { display:flex; align-items:center; justify-content:space-between; padding:14px 16px; border-bottom:1px solid rgba(255,255,255,.06); }
+    .card .bd { padding: 14px 16px; }
+
+    .grid { display:grid; gap:8px; }
+    .grid.cols-2 { grid-template-columns: 1fr 1fr; }
+    .grid.cols-3 { grid-template-columns: repeat(3, 1fr); }
+    .grid.cols-4 { grid-template-columns: repeat(4, 1fr); }
+    .grid.cols-5 { grid-template-columns: repeat(5, 1fr); }
+    @media (max-width: 720px) { .grid.cols-3, .grid.cols-4, .grid.cols-5 { grid-template-columns: 1fr 1fr; } }
+    @media (max-width: 520px) { .grid.cols-2, .grid.cols-3, .grid.cols-4, .grid.cols-5 { grid-template-columns: 1fr; } }
+
+    label { font-size: 12px; color: var(--muted); margin-bottom:4px; display:block; }
+    input[type="text"], input[type="number"], select { width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid rgba(255,255,255,.1); background: #0c1218; color: var(--text); outline: none; }
+    input[type="number"]::-webkit-outer-spin-button, input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+    button { cursor:pointer; border:none; border-radius: 12px; padding: 10px 12px; background: linear-gradient(135deg, #1d2a35, #131b24); color: #d5e7ff; font-weight:700; box-shadow: inset 0 0 0 1px rgba(255,255,255,.08); }
+    button:hover { filter: brightness(1.06); }
+    .btn-primary { background: linear-gradient(135deg, #1a3b3b, #102c2c); box-shadow: inset 0 0 0 1px rgba(79,209,197,.4); color:#dffff9; }
+    .btn-ghost { background: transparent; box-shadow: inset 0 0 0 1px rgba(255,255,255,.06); }
+    .btn-danger { background: linear-gradient(135deg, #3a1a1a, #2a1212); box-shadow: inset 0 0 0 1px rgba(255,107,107,.35); color:#ffe7e7; }
+
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    th, td { padding: 10px 8px; border-bottom: 1px dashed rgba(255,255,255,.06); }
+    th { text-align: left; color: #cfe1ff; font-weight: 700; letter-spacing:.2px; }
+    tr:hover td { background: rgba(255,255,255,.02); }
+
+    .stat { display:flex; flex-direction:column; gap:4px; padding:10px 12px; border-radius:12px; background:#0b131a; border:1px solid rgba(255,255,255,.06); }
+    .stat span:first-child { font-size:12px; color: var(--muted); }
+    .stat b { font-size: 18px; }
+
+    .badge { display:inline-flex; align-items:center; gap:6px; padding:4px 8px; border-radius:999px; border:1px solid rgba(255,255,255,.1); font-size:12px; color:#cfe1ff; }
+    .ok { color: var(--ok); }
+    .warn { color: var(--warn); }
+    .muted { color: var(--muted); }
+
+    .row-actions { display:flex; gap:6px; flex-wrap:wrap; }
+    .row-actions input { width:100px; }
+
+    .foot { display:flex; justify-content:space-between; align-items:center; gap:12px; margin-top:8px; color:var(--muted); font-size:12px; }
+    .link { color:#9fd1ff; text-decoration:underline dotted; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="pill">🏋️‍♂️ Get Bulk November • 1–30 Nov</div>
+    <div class="title">Team Scoreboard — Push‑Ups & Pull‑Ups</div>
+    <div class="subtitle">Weekdays mandatory • Weekends allowed rest if joints hurt • Progression is by calendar day</div>
+  </header>
+
+  <div class="wrap">
+    <section class="row">
+      <div class="card">
+        <div class="hd">
+          <h2>Join / Update your variants</h2>
+          <div class="badge">London Today: <span id="today-badge" style="margin-left:6px; font-weight:700; color:#fff"></span></div>
+        </div>
+        <div class="bd">
+          <div class="grid cols-3">
+            <div>
+              <label>Your name</label>
+              <input id="name" type="text" placeholder="e.g. Nikita" />
+            </div>
+            <div>
+              <label>Push‑Ups variant</label>
+              <select id="pushVariant">
+                <option value="none">None</option>
+                <option value="p1">Variant 1 — start 25, +5/day</option>
+                <option value="p2">Variant 2 — start 22, +2/day</option>
+              </select>
+            </div>
+            <div>
+              <label>Pull‑Ups variant</label>
+              <select id="pullVariant">
+                <option value="none">None</option>
+                <option value="u1">Variant 1 — start 12, +2/day</option>
+                <option value="u2">Variant 2 — start 11, +1/day</option>
+              </select>
+            </div>
+          </div>
+          <div style="margin-top:12px; display:flex; gap:8px; flex-wrap:wrap;">
+            <button class="btn-primary" id="saveParticipant">Save / Update</button>
+            <button class="btn-ghost" id="refresh">Refresh</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="hd">
+          <h2>Challenge Stats</h2>
+        </div>
+        <div class="bd">
+          <div class="grid cols-3">
+            <div class="stat"><span>Day of Challenge</span><b id="dayOf"></b></div>
+            <div class="stat"><span>Window</span><b>1 Nov → 30 Nov 2025</b></div>
+            <div class="stat"><span>Timezone</span><b>Europe/London</b></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="hd">
+        <h2>Leaderboard (live)</h2>
+        <div class="badge">Green = hit today’s plan</div>
+      </div>
+      <div class="bd">
+        <div style="overflow:auto;">
+          <table id="leaderboard">
+            <thead>
+              <tr>
+                <th style="min-width:140px;">Name</th>
+                <th>Push Plan (today)</th>
+                <th>Push Done (today)</th>
+                <th>Push MTD</th>
+                <th>Pull Plan (today)</th>
+                <th>Pull Done (today)</th>
+                <th>Pull MTD</th>
+                <th style="min-width:260px;">Quick add</th>
+              </tr>
+            </thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <div class="foot">
+          <div>Tip: log multiple times a day — totals aggregate.</div>
+          <div><a class="link" href="#" id="hardRefresh">Force reload ↻</a></div>
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <script>
+    const APPS_SCRIPT_URL = 'PASTE_YOUR_APPS_SCRIPT_WEB_APP_URL_HERE';
+
+    const CHALLENGE = {
+      name: 'Get Bulk November',
+      startY: 2025, startM: 11, startD: 1,
+      endY: 2025, endM: 11, endD: 30,
+      tz: 'Europe/London'
+    };
+
+    function pushPlan(variant, dayIdx) {
+      if (variant === 'p1') return 25 + 5 * (dayIdx - 1);
+      if (variant === 'p2') return 22 + 2 * (dayIdx - 1);
+      return 0;
+    }
+    function pullPlan(variant, dayIdx) {
+      if (variant === 'u1') return 12 + 2 * (dayIdx - 1);
+      if (variant === 'u2') return 11 + 1 * (dayIdx - 1);
+      return 0;
+    }
+
+    function londonParts(d = new Date()) {
+      const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: CHALLENGE.tz, year: 'numeric', month: '2-digit', day: '2-digit' });
+      const obj = {};
+      fmt.formatToParts(d).forEach(p => obj[p.type] = p.value);
+      return { y: +obj.year, m: +obj.month, d: +obj.day };
+    }
+    function londonYMD(d = new Date()) {
+      const p = londonParts(d);
+      return `${p.y}-${String(p.m).padStart(2,'0')}-${String(p.d).padStart(2,'0')}`;
+    }
+
+    function isWithinChallenge(p) {
+      const afterStart = (p.y > CHALLENGE.startY) || (p.y === CHALLENGE.startY && (p.m > CHALLENGE.startM || (p.m === CHALLENGE.startM && p.d >= CHALLENGE.startD)));
+      const beforeEnd = (p.y < CHALLENGE.endY) || (p.y === CHALLENGE.endY && (p.m < CHALLENGE.endM || (p.m === CHALLENGE.endM && p.d <= CHALLENGE.endD)));
+      return afterStart && beforeEnd;
+    }
+    function dayOfChallengeNow() {
+      const p = londonParts();
+      if (p.y === CHALLENGE.startY && p.m === CHALLENGE.startM && p.d < CHALLENGE.startD) return 1;
+      if (p.y === CHALLENGE.endY && p.m === CHALLENGE.endM && p.d > CHALLENGE.endD) return 30;
+      if (p.y === 2025 && p.m === 11) return p.d;
+      return p.d;
+    }
+
+    let PARTICIPANTS = [];
+    let LOGS = [];
+
+    async function apiGet() {
+      const res = await fetch(APPS_SCRIPT_URL + '?t=' + Date.now());
+      if (!res.ok) throw new Error('GET failed');
+      return res.json();
+    }
+    async function apiPost(payload) {
+      const res = await fetch(APPS_SCRIPT_URL, {
+        method: 'POST',
+        headers: { 'Content-Type': 'text/plain' },
+        body: JSON.stringify(payload)
+      });
+      return true;
+    }
+
+    function el(tag, attrs={}, children=[]) {
+      const e = document.createElement(tag);
+      for (const [k,v] of Object.entries(attrs)) {
+        if (k === 'class') e.className = v;
+        else if (k === 'text') e.textContent = v;
+        else e.setAttribute(k, v);
+      }
+      children.forEach(c => e.appendChild(c));
+      return e;
+    }
+
+    function aggregate() {
+      const today = londonYMD();
+      const within = LOGS.filter(r => r.date >= `${CHALLENGE.startY}-${String(CHALLENGE.startM).padStart(2,'0')}-${String(CHALLENGE.startD).padStart(2,'0')}` && r.date <= `${CHALLENGE.endY}-${String(CHALLENGE.endM).padStart(2,'0')}-${String(CHALLENGE.endD).padStart(2,'0')}`);
+
+      const byName = {};
+      function ensure(name) {
+        if (!byName[name]) byName[name] = { pushToday:0, pullToday:0, pushMTD:0, pullMTD:0 };
+      }
+      within.forEach(r => {
+        ensure(r.name);
+        if (r.date === today) {
+          byName[r.name].pushToday += Number(r.pushups || 0);
+          byName[r.name].pullToday += Number(r.pullups || 0);
+        }
+        byName[r.name].pushMTD += Number(r.pushups || 0);
+        byName[r.name].pullMTD += Number(r.pullups || 0);
+      });
+
+      PARTICIPANTS.forEach(p => ensure(p.name));
+      return byName;
+    }
+
+    function render() {
+      const tbody = document.querySelector('#leaderboard tbody');
+      tbody.innerHTML = '';
+      const dayIdx = dayOfChallengeNow();
+      document.getElementById('dayOf').textContent = `Day ${dayIdx}`;
+      document.getElementById('today-badge').textContent = londonYMD();
+
+      const agg = aggregate();
+
+      const rows = PARTICIPANTS.map(p => {
+        const stats = agg[p.name] || { pushToday:0, pullToday:0, pushMTD:0, pullMTD:0 };
+        const planPush = pushPlan(p.pushVariant, dayIdx);
+        const planPull = pullPlan(p.pullVariant, dayIdx);
+        const pushHit = planPush > 0 && stats.pushToday >= planPush;
+        const pullHit = planPull > 0 && stats.pullToday >= planPull;
+
+        const tr = document.createElement('tr');
+        const nameTd = el('td', {}, [el('b', {text: p.name})]);
+        const pushPlanTd = el('td', { class: pushHit ? 'ok' : '' }, [document.createTextNode(planPush || '-')]);
+        const pushTodayTd = el('td', { class: pushHit ? 'ok' : '' }, [document.createTextNode(stats.pushToday || 0)]);
+        const pushMtdTd = el('td', {}, [document.createTextNode(stats.pushMTD || 0)]);
+        const pullPlanTd = el('td', { class: pullHit ? 'ok' : '' }, [document.createTextNode(planPull || '-')]);
+        const pullTodayTd = el('td', { class: pullHit ? 'ok' : '' }, [document.createTextNode(stats.pullToday || 0)]);
+        const pullMtdTd = el('td', {}, [document.createTextNode(stats.pullMTD || 0)]);
+
+        const actions = el('td', {});
+        const wrap = el('div', { class: 'row-actions' });
+
+        const push10 = el('button', { class: 'btn-primary', title: '+10 push-ups', text: '+10 push' });
+        push10.onclick = () => quickAdd(p.name, 10, 0);
+        const push25 = el('button', { class: 'btn-primary', title: '+25 push-ups', text: '+25 push' });
+        push25.onclick = () => quickAdd(p.name, 25, 0);
+        const pull5 = el('button', { class: 'btn-ghost', title: '+5 pull-ups', text: '+5 pull' });
+        pull5.onclick = () => quickAdd(p.name, 0, 5);
+        const pull1 = el('button', { class: 'btn-ghost', title: '+1 pull-up', text: '+1 pull' });
+        pull1.onclick = () => quickAdd(p.name, 0, 1);
+
+        const customPush = el('input', { type: 'number', placeholder: 'push' });
+        const customPull = el('input', { type: 'number', placeholder: 'pull' });
+        const addBtn = el('button', { class: 'btn-primary', text: 'Add' });
+        addBtn.onclick = () => quickAdd(p.name, Number(customPush.value||0), Number(customPull.value||0));
+
+        wrap.append(push10, push25, pull5, pull1, customPush, customPull, addBtn);
+        actions.appendChild(wrap);
+
+        [nameTd, pushPlanTd, pushTodayTd, pushMtdTd, pullPlanTd, pullTodayTd, pullMtdTd, actions].forEach(td => tr.appendChild(td));
+        return tr;
+      });
+
+      const known = new Set(PARTICIPANTS.map(p => p.name));
+      Object.keys(agg).forEach(name => {
+        if (known.has(name)) return;
+        const stats = agg[name];
+        const tr = document.createElement('tr');
+        tr.appendChild(el('td', {}, [el('b', {text: name}), el('div', {class:'muted', text:'(no variants set)'} )]));
+        tr.appendChild(el('td', {}, [document.createTextNode('-')]));
+        tr.appendChild(el('td', {}, [document.createTextNode(stats.pushToday || 0)]));
+        tr.appendChild(el('td', {}, [document.createTextNode(stats.pushMTD || 0)]));
+        tr.appendChild(el('td', {}, [document.createTextNode('-')]));
+        tr.appendChild(el('td', {}, [document.createTextNode(stats.pullToday || 0)]));
+        tr.appendChild(el('td', {}, [document.createTextNode(stats.pullMTD || 0)]));
+        const actions = el('td', { class: 'muted', text: 'Set variants above to see plans' });
+        tr.appendChild(actions);
+        rows.push(tr);
+      });
+
+      rows.forEach(r => tbody.appendChild(r));
+    }
+
+    async function quickAdd(name, push, pull) {
+      if (!name) return alert('No name');
+      if (!push && !pull) return alert('Nothing to add');
+      try {
+        await apiPost({ type: 'log', name, date: londonYMD(), pushups: push||0, pullups: pull||0 });
+        await load();
+      } catch (e) {
+        alert('Failed to log. Check the endpoint URL / permissions.');
+      }
+    }
+
+    async function saveParticipant() {
+      const name = document.getElementById('name').value.trim();
+      const pushVariant = document.getElementById('pushVariant').value;
+      const pullVariant = document.getElementById('pullVariant').value;
+      if (!name) return alert('Enter your name');
+      try {
+        await apiPost({ type: 'set_participant', name, pushVariant, pullVariant });
+        localStorage.setItem('gb_name', name);
+        localStorage.setItem('gb_pushVariant', pushVariant);
+        localStorage.setItem('gb_pullVariant', pullVariant);
+        await load();
+      } catch (e) {
+        alert('Failed to save participant.');
+      }
+    }
+
+    async function load() {
+      try {
+        const data = await apiGet();
+        PARTICIPANTS = (data.participants || []).map(r => ({ name: r.name, pushVariant: r.pushVariant || 'none', pullVariant: r.pullVariant || 'none' }));
+        LOGS = (data.logs || []).map(r => ({ date: r.date, name: r.name, pushups: Number(r.pushups||0), pullups: Number(r.pullups||0) }));
+        render();
+      } catch (e) {
+        console.error(e);
+        alert('Failed to load data. Is the Apps Script URL correct and shared as "Anyone with the link"?');
+      }
+    }
+
+    document.getElementById('saveParticipant').addEventListener('click', saveParticipant);
+    document.getElementById('refresh').addEventListener('click', load);
+    document.getElementById('hardRefresh').addEventListener('click', (e)=>{ e.preventDefault(); load(); });
+
+    (function init() {
+      const n = localStorage.getItem('gb_name');
+      const pv = localStorage.getItem('gb_pushVariant');
+      const uv = localStorage.getItem('gb_pullVariant');
+      if (n) document.getElementById('name').value = n;
+      if (pv) document.getElementById('pushVariant').value = pv;
+      if (uv) document.getElementById('pullVariant').value = uv;
+      load();
+    })();
+  </script>
+</body>
+</html>
